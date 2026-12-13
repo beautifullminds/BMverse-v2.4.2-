@@ -1,2 +1,12 @@
-import Link from 'next/link';
-export default function Page(){return <main><div className="eyebrow">BMverse / dex</div><h1>BMverse DEX</h1><p>Non-custodial token discovery, swap preparation and liquidity visibility.</p><div className="pill">Interface preview · Backend integration pending</div><section className="grid"><article className="card"><div className="content"><h2>Token discovery</h2><p>Module scaffold ready for API integration, validation, persistence and acceptance testing.</p></div></article><article className="card"><div className="content"><h2>Swap interface</h2><p>Module scaffold ready for API integration, validation, persistence and acceptance testing.</p></div></article><article className="card"><div className="content"><h2>Liquidity overview</h2><p>Module scaffold ready for API integration, validation, persistence and acceptance testing.</p></div></article><article className="card"><div className="content"><h2>Transaction history</h2><p>Module scaffold ready for API integration, validation, persistence and acceptance testing.</p></div></article></section><Link href="/">← All BMverse modules</Link></main>}
+import SwapQuote from './swap-quote';
+
+export default function DexPage() {
+  return <main>
+    <div className="eyebrow">BMverse · BNB Chain</div>
+    <h1>ANTVERSE DEX</h1>
+    <p>Get an on-chain quote for the ANTVERSE / USDT pool. Review and sign your swap in PancakeSwap.</p>
+    <SwapQuote />
+    <h2>ANTVERSE across chains</h2>
+    <p>BNB Chain is the home network. Ethereum, Polygon PoS, Base, Avalanche C-Chain and Arbitrum One are planned bridge destinations.</p>
+  </main>;
+}
