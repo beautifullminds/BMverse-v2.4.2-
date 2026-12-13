@@ -51,7 +51,7 @@ export default function SwapQuote() {
         setMessage('Enter an amount within the token’s supported decimal precision.');
         return;
       }
-      if (amountIn <= 0n) {
+      if (amountIn <= BigInt(0)) {
         setMessage('Enter a positive amount.');
         return;
       }
@@ -61,7 +61,7 @@ export default function SwapQuote() {
       const [amountOut] = await quoter.quoteExactInputSingle.staticCall(
         { tokenIn, tokenOut, amountIn, fee, sqrtPriceLimitX96: 0 }, { blockTag }
       );
-      setMessage(amountOut > 0n
+      setMessage(amountOut > BigInt(0)
         ? `Estimated output: ${formatUnits(amountOut, outputDecimals)} ${outputSymbol} at block ${blockTag}. Execution can differ.`
         : 'The pool returned zero output for this amount.');
     } catch {
