@@ -6,7 +6,7 @@ const scenes=[
 ['Galaxies','The compass','The gold crest on Anton’s back points beyond the neon skyline.',180,318,1.42,'Compass crest',0,'city','Start above the rooftops of Anton’s home city. Beyond its bridges, the Galaxy collection opens a wider view of the worlds that make up ANTVERSE.','Discover the city'],
 ['Jewels','The heartstone','A single teal jewel sits at the center of Anton’s coat.',360,293,1.7,'Heartstone',0,'gem','The heartstone brings together two recurring materials in Anton’s design, luminous crystal and polished gold. Explore the BMJewels collection in the ANTVERSE marketplace.','View BMJewels']
 ];
-let active=-1,rows,frame=0,last=-1,px=0,py=0;
+let active=-1,rows,frame=0,last=-1,px=0,py=0,sheetRequested=false;
 const dots=scenes.map((s,i)=>{let b=document.createElement('button');b.innerHTML='<i></i>';b.ariaLabel=s[0];b.onclick=()=>go(i);$('.rail').append(b);return b});
 for(let i=0;i<62;i++){let star=document.createElement('i');star.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;opacity:'+Math.random()*.8+';animation-delay:-'+Math.random()*6+'s';$('#stars').append(star)}
 function go(i){dialog.close();scrollTo({top:stops[i].offsetTop,behavior:motion.matches?'instant':'smooth'})}
@@ -14,7 +14,7 @@ $('#next').onclick=()=>go((active+1)%5);
 $('#close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 $('#menu').onclick=()=>{$('section').innerHTML='<div id="content"><nav>'+scenes.map((s,i)=>'<button onclick="go('+i+')">'+s[0]+'</button>').join('')+'</nav><a href="/antverse/market/">Marketplace</a><a href="https://t.me/antverse_bot">Telegram game</a></div>';dialog.showModal()};
-$('#pin').onclick=$('#more').onclick=()=>{let s=scenes[active];if(!active)return;$('section').innerHTML='<img alt="" src="'+(active===2?'market/art/candle-of-magic-speech.webp':s[8]+'.png')+'"><div id="content"><h2>'+s[0]+'</h2><p>'+s[9]+'</p><a href="'+['/antverse/market/','/antverse/market/?type=characters','/antverse/market/?type=potions','/platform/marketplace/','/platform/marketplace/collections/bm-jewels/'][active]+'">Open marketplace</a><button onclick="go('+(active+1)%5+')">'+(scenes[active+1]?.[0]||'Back to start')+'</button></div>';dialog.showModal()};
+$('#pin').onclick=$('#more').onclick=()=>{let s=scenes[active];if(!active)return;$('section').innerHTML=(active===2?'<img alt="" src="market/art/candle-of-magic-speech.webp">':'<picture><source srcset="'+s[8]+'.webp" type="image/webp"><img alt="" src="'+s[8]+'.png"></picture>')+'<div id="content"><h2>'+s[0]+'</h2><p>'+s[9]+'</p><a href="'+['/antverse/market/','/antverse/market/?type=characters','/antverse/market/?type=potions','/platform/marketplace/','/platform/marketplace/collections/bm-jewels/'][active]+'">Open marketplace</a><button onclick="go('+(active+1)%5+')">'+(scenes[active+1]?.[0]||'Back to start')+'</button></div>';dialog.showModal()};
 addEventListener('keydown',e=>{if(dialog.open)return;let d=['ArrowRight','ArrowDown','PageDown'].includes(e.key)?1:['ArrowLeft','ArrowUp','PageUp'].includes(e.key)?-1:0;if(d){e.preventDefault();go(Math.max(0,Math.min(4,active+d)))}});
 // Sample the three orthographic silhouettes into a colored surface, one horizontal slice at a time.
 const buffer=document.createElement('canvas'),bc=buffer.getContext('2d');buffer.width=680;buffer.height=941;
@@ -38,7 +38,12 @@ sheet.onload=()=>{
  }
  last=-1;update()
 };
-sheet.src='sheet.png';
+// Fetch the pixel-identical lossless WebP after the hero, or immediately when the tour starts.
+sheet.decoding='async';
+sheet.onerror=()=>{if(sheet.src.endsWith('/sheet.webp'))sheet.src='sheet.png'};
+function requestModel(){if(!sheetRequested){sheetRequested=true;sheet.src='sheet.webp'}}
+function warmModel(){if('requestIdleCallback'in window)requestIdleCallback(requestModel,{timeout:1200});else setTimeout(requestModel,100)}
+if(document.readyState==='complete')warmModel();else addEventListener('load',warmModel,{once:true});
 let bitmap=bc.createImageData(680,941),out=new Uint32Array(bitmap.data.buffer),depths=new Float32Array(680);
 function turn(deg){
  let rad=deg*Math.PI/180,s=Math.sin(rad),c=Math.cos(rad),weights=[c,s,-c,-s];out.fill(0);
@@ -55,7 +60,7 @@ function turn(deg){
 }
 function update(){
  frame=0;let t=Math.max(0,Math.min(4,scrollY/stops[1].offsetTop)),i=Math.min(3,Math.floor(t)),u=t-i;u=Math.min(1,Math.max(0,(u-.16)/.68));u=u*u*(3-2*u);if(motion.matches)u=Math.round(u);
- let n=i+Math.round(u),a=scenes[i],b=scenes[i+1],mix=k=>a[k]+(b[k]-a[k])*u,s=scenes[n],alpha=i?1:u;
+ let n=i+Math.round(u),a=scenes[i],b=scenes[i+1],mix=k=>a[k]+(b[k]-a[k])*u,s=scenes[n],alpha=rows?(i?1:u):0;
  if(active!==n){active=n;dots.forEach((d,j)=>d.setAttribute('aria-current',j===n));$('#label').textContent=s[1];$('#title').innerHTML=(n?s[0]:'Enter the<br>Antverse')+'<em>.</em>';$('#copy').textContent=s[2];$('#part').textContent=s[6];$('main').classList.toggle('detail',!!n);$('#more').hidden=!n;$('#more').textContent=s[10]||'';$('#hint').textContent=n===4?'Back to start':n?'Scroll to orbit':'Scroll to explore'}
  $('main').style.opacity=.25+.75*Math.abs(2*u-1);$('#art').style.opacity=1-alpha;canvas.style.opacity=alpha;$('#pin').hidden=!n||u>0&&u<1||!rows;
  if(!alpha||!rows)return;
@@ -67,8 +72,8 @@ function update(){
  if(m){ctx.globalCompositeOperation='destination-out';let grad=ctx.createLinearGradient(0,h*.405,0,h*.58);grad.addColorStop(0,'transparent');grad.addColorStop(1,'black');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over'}
  $('#pin').style.left=cx+s[7]*scale+'px';$('#pin').style.top=cy+([0,154,454,274,285][n]-fy)*scale+'px'
 }
-function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+function schedule(){if(scrollY>0)requestModel();if(!frame)frame=requestAnimationFrame(update)}
 addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);
 addEventListener('pointermove',e=>{if(motion.matches||mobile.matches)return;px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;$('#stars').style.transform='translate('+px*48+'px,'+py*40+'px)';$('#art').style.transform='scale(1.025) translate('+px*1.8+'%,'+py*1.8+'%)'});
+if(scrollY>0)requestModel();
 update();
-

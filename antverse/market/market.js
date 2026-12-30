@@ -17,7 +17,7 @@ function render(){
  [x.name,x.owner,x.effect,x.level?'DOT-X Magical Potion Level '+x.level:'Cyber City character',x.token].join(' ').toLowerCase().replaceAll('’',"'").includes(term));
  q('#count').innerHTML=(items.length?items.length+(items.length===1?' item':' items'):'No matching items')+((input.value||owner.value||level.value)?'<button class="clear">Reset filters</button>':'');
  if(q('.clear'))q('.clear').onclick=()=>choose('all');
- grid.innerHTML=items.map(x=>'<button class="tile" data-key="'+x.key+'"><img src="art/'+x.art+'" alt=""><span class="info"><small>'+(x.level?'Potion · Level '+x.level:'Character')+'</small><strong>'+esc(x.name)+'</strong><span class="sub">'+esc(x.level?x.owner:x.effect)+'</span></span></button>').join('');
+ grid.innerHTML=items.map((x,i)=>'<button class="tile" data-key="'+x.key+'"><img loading="'+(i<4?'eager':'lazy')+'" decoding="async" src="art/'+x.art+'" alt=""><span class="info"><small>'+(x.level?'Potion · Level '+x.level:'Character')+'</small><strong>'+esc(x.name)+'</strong><span class="sub">'+esc(x.level?x.owner:x.effect)+'</span></span></button>').join('');
 }
 function choose(t){type=t;input.value=owner.value=level.value='';history.replaceState(null,'','?type='+type);owners();render()}
 buttons.forEach(b=>b.onclick=()=>choose(b.dataset.type));
