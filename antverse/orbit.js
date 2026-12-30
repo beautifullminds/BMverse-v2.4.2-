@@ -13,8 +13,8 @@ function go(i){dialog.close();scrollTo({top:stops[i].offsetTop,behavior:motion.m
 $('#next').onclick=()=>go((active+1)%5);
 $('#close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
-$('#menu').onclick=()=>{$('section').innerHTML='<div id="content"><nav>'+scenes.map((s,i)=>'<button onclick="go('+i+')">'+s[0]+'</button>').join('')+'</nav><a href="https://bmverse.io/dex/market/">Marketplace</a><a href="https://t.me/antverse_bot">Telegram game</a></div>';dialog.showModal()};
-$('#pin').onclick=$('#more').onclick=()=>{let s=scenes[active];if(!active)return;$('section').innerHTML='<img alt="" src="'+s[8]+'.png"><div id="content"><h2>'+s[0]+'</h2><p>'+s[9]+'</p><a href="https://bmverse.io/dex/market/">Open marketplace</a><button onclick="go('+(active+1)%5+')">'+(scenes[active+1]?.[0]||'Back to start')+'</button></div>';dialog.showModal()};
+$('#menu').onclick=()=>{$('section').innerHTML='<div id="content"><nav>'+scenes.map((s,i)=>'<button onclick="go('+i+')">'+s[0]+'</button>').join('')+'</nav><a href="/antverse/market/">Marketplace</a><a href="https://t.me/antverse_bot">Telegram game</a></div>';dialog.showModal()};
+$('#pin').onclick=$('#more').onclick=()=>{let s=scenes[active];if(!active)return;$('section').innerHTML='<img alt="" src="'+(active===2?'market/art/candle-of-magic-speech.webp':s[8]+'.png')+'"><div id="content"><h2>'+s[0]+'</h2><p>'+s[9]+'</p><a href="'+['/antverse/market/','/antverse/market/?type=characters','/antverse/market/?type=potions','/platform/marketplace/','/platform/marketplace/collections/bm-jewels/'][active]+'">Open marketplace</a><button onclick="go('+(active+1)%5+')">'+(scenes[active+1]?.[0]||'Back to start')+'</button></div>';dialog.showModal()};
 addEventListener('keydown',e=>{if(dialog.open)return;let d=['ArrowRight','ArrowDown','PageDown'].includes(e.key)?1:['ArrowLeft','ArrowUp','PageUp'].includes(e.key)?-1:0;if(d){e.preventDefault();go(Math.max(0,Math.min(4,active+d)))}});
 // Sample the three orthographic silhouettes into a colored surface, one horizontal slice at a time.
 const buffer=document.createElement('canvas'),bc=buffer.getContext('2d');buffer.width=680;buffer.height=941;
@@ -71,3 +71,4 @@ function schedule(){if(!frame)frame=requestAnimationFrame(update)}
 addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);
 addEventListener('pointermove',e=>{if(motion.matches||mobile.matches)return;px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;$('#stars').style.transform='translate('+px*48+'px,'+py*40+'px)';$('#art').style.transform='scale(1.025) translate('+px*1.8+'%,'+py*1.8+'%)'});
 update();
+
