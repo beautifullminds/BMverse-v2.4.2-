@@ -1,10 +1,3 @@
-import Catalog from '../../Catalog';
-
-export default function Collection() {
-  return <main>
-    <div className="eyebrow">ANTVERSE · BMverse</div>
-    <h1>BM Mega Collection</h1>
-    <p>Explore ANTVERSE collectibles from the BMverse catalog snapshot.</p>
-    <Catalog initialCollection="ANTVERSE" />
-  </main>;
-}
+import MarketplaceRedirect from '../../Redirect';
+export const metadata = { title: 'ANTVERSE Marketplace | BMverse', alternates: { canonical: 'https://bmverse.io/antverse/market/' }, robots: { index: false, follow: true } };
+export default function Page(){ return <MarketplaceRedirect target="https://bmverse.io/antverse/market/?type=characters" />; }
