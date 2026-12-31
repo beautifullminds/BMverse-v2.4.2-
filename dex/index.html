@@ -79,18 +79,18 @@ body[data-view="Market"] h2{font-size:clamp(26px,4vw,48px);margin:16px 0}
 .checkout p,.notice{font-size:15px}
 .notice{padding:14px;border:1px solid #495774;border-radius:12px;color:#bdd5ff}
 @media(max-width:700px){.tiles{grid-template-columns:1fr 1fr;gap:8px}.tiles b,.tiles strong{font-size:13px}.tiles small{font-size:10px}.filters button{font-size:12px;padding:7px}.checkout{display:block}.checkout img{max-height:320px;margin-bottom:18px}.tiles button{padding:6px 6px 14px}}
-</style></head>
+[hidden]{display:none!important}nav a.market-link{display:inline-block;padding:10px 13px;color:#a3aab5;white-space:nowrap;font-size:14px}aside a.market-link{display:inline-block;border:1px solid #27303b;background:#11161e;padding:12px;border-radius:10px;margin:6px 8px 0 0;color:#faf9ff;font-weight:600}#collection a.market-link{color:#00ff66}</style></head>
 <body data-config="/dex/config.json">
 <header><a class=brand href="/platform/"><svg viewBox="0 0 100 72" aria-hidden=true><path fill="#2563eb" d="M0 0H22L57 36 22 72H0L34 36Z"/><path fill="#00ff66" d="M55 24 78 0H100L78 24ZM55 48H78L100 72H78ZM56 28H68L76 36 68 44H56L64 36Z"/></svg>ANTVERSE</a><small id=mode>Mainnet</small><div class=row><select aria-label=Network id=network></select><button id=connect>Connect wallet</button></div></header>
 <main><nav id=tabs aria-label="Exchange tools"></nav>
 <div id=desk><aside><div class=tag>BMVERSE &nbsp; / &nbsp; DIGITAL ASSETS</div>
 <h1>ANTVERSE <br><span>Exchange</span></h1>
 <p>Trade ANTv on BNB Chain, move USDC across networks, or mint your artwork with NFT Studio.</p>
-<button data-go="Market">NFT marketplace ↗</button><button data-go="NFT Studio">Create NFT ↗</button>
+<a class="market-link" href="https://bmverse.io/antverse/market/">NFT marketplace ↗</a><button data-go="NFT Studio">Create NFT ↗</button>
 <canvas aria-hidden=true></canvas></aside>
 <div><article id=panel>Loading exchange…</article><div role=status id=feedback></div></div></div>
-<div id=collection class=row><h2>ANTVERSE collection</h2><button data-go="Market">Open marketplace ↗</button></div>
-<div class=artrow></div>
+<div id=collection class=row><h2>ANTVERSE collection</h2><a class="market-link" href="https://bmverse.io/antverse/market/">Open marketplace ↗</a></div>
+<div class=artrow hidden aria-hidden="true"></div>
 </main><footer><a href="https://bscscan.com/token/0xf9FA938a18D73246298ef99C7d6D75DCA7Eb2A48">ANTv · BNB Chain ↗</a><span id=circle></span><a href="https://github.com/beautifullminds/Antverse-Cross-Chain">Source ↗</a></footer>
 <script>
 const wave=document.querySelector('canvas')
@@ -102,5 +102,13 @@ function draw(){
  c.globalAlpha=.2+.74*Math.pow(z,2);c.beginPath();c.arc(x*w,y*h,1+z,0,7);c.fill()
  }}
 draw();addEventListener('resize',draw)
-import('/dex/exchange.js').catch(()=>document.getElementById('panel').textContent='Exchange failed to load. Refresh in a current browser.')
+const officialMarket="https://bmverse.io/antverse/market/";
+function routeMarket(){
+ const tab=[...document.querySelectorAll('#tabs button')].find(b=>b.textContent.trim()==='Market');
+ if(tab){const a=document.createElement('a');a.className='market-link';a.href=officialMarket;a.textContent='Market';tab.replaceWith(a)}
+}
+const tabObserver=new MutationObserver(routeMarket);tabObserver.observe(document.getElementById('tabs'),{childList:true});
+document.addEventListener('click',e=>{const b=e.target.closest('#tabs button,[data-go="Market"]');if(b&&(b.dataset.go==='Market'||b.textContent.trim()==='Market')){e.preventDefault();e.stopImmediatePropagation();location.assign(officialMarket)}},true);
+if(location.hash.toLowerCase()==='#market')location.replace(officialMarket);
+else import('/dex/exchange.js').catch(()=>document.getElementById('panel').textContent='Exchange failed to load. Refresh in a current browser.')
 </script></body></html>
